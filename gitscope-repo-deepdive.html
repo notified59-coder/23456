@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>gitscope.com/u/alexdev/flux-cache</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+  :root{--bg:#1c1c1c;--text:#f2ead3;--muted:#8a8578;--line:#3a3a38;--card:#242422;}
+  body.light{--bg:#f2ead3;--text:#1c1c1c;--muted:#6b675c;--line:#d8d0b8;--card:#eae2c9;}
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:-apple-system,Segoe UI,Roboto,monospace;background:var(--bg);color:var(--text);padding:32px 20px;}
+  .container{max-width:960px;margin:0 auto;}
+  .topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;font-size:13px;color:var(--muted);border-bottom:1px solid var(--line);padding-bottom:14px;}
+  .topbar button{background:transparent;border:1px solid var(--line);color:var(--text);padding:5px 10px;font-size:12px;cursor:pointer;}
+  .title{font-size:24px;font-weight:700;}
+  .desc{color:var(--muted);font-size:13px;margin:6px 0 4px;}
+  .meta{color:var(--muted);font-size:12px;margin-bottom:20px;}
+  .stat-row{display:grid;grid-template-columns:repeat(6,1fr);border:1px solid var(--line);margin-bottom:18px;}
+  .stat{padding:14px 6px;text-align:center;border-right:1px solid var(--line);}
+  .stat:last-child{border-right:none;}
+  .stat b{display:block;font-size:17px;}
+  .stat span{font-size:9px;color:var(--muted);text-transform:uppercase;}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;}
+  .section{border:1px solid var(--line);padding:18px;margin-bottom:16px;}
+  .section h3{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:14px;}
+  .section p.note{font-size:11px;color:var(--muted);margin-top:8px;}
+  canvas{max-width:100%;}
+  .heatmap{display:grid;grid-template-columns:repeat(52,1fr);gap:2px;margin-bottom:10px;}
+  .heatmap div{width:100%;padding-bottom:100%;background:var(--line);}
+  .heatmap div.l1{opacity:.35;background:var(--text);} .heatmap div.l2{opacity:.55;background:var(--text);}
+  .heatmap div.l3{opacity:.75;background:var(--text);} .heatmap div.l4{opacity:1;background:var(--text);}
+  .contrib-table{width:100%;border-collapse:collapse;font-size:12px;}
+  .contrib-table th{text-align:left;color:var(--muted);font-weight:400;border-bottom:1px solid var(--line);padding:6px 4px;font-size:10px;text-transform:uppercase;}
+  .contrib-table td{padding:7px 4px;border-bottom:1px solid var(--line);}
+  .contrib-table tr:last-child td{border-bottom:none;}
+  .commit-row{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line);font-size:12px;color:var(--muted);}
+  .commit-row:last-child{border-bottom:none;}
+  .commit-row span:first-child{color:var(--text);}
+  .footer{text-align:center;color:var(--muted);font-size:11px;margin-top:24px;}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="topbar">
+    <span>gitscope.com/u/alexdev/flux-cache</span>
+    <button onclick="document.body.classList.toggle('light')">Light / Dark</button>
+  </div>
+
+  <div class="title">flux-cache</div>
+  <div class="desc">A distributed in-memory cache written in Rust — started Sept 2023, in continuous development for 2 years 11 months.</div>
+  <div class="meta">Owner: @alexdev · Language: Rust, Shell · License: MIT · Created Sep 14, 2023 · Last commit 2 days ago</div>
+
+  <div class="stat-row">
+    <div class="stat"><b>1,847</b><span>Commits</span></div>
+    <div class="stat"><b>412</b><span>Stars</span></div>
+    <div class="stat"><b>38</b><span>Forks</span></div>
+    <div class="stat"><b>9</b><span>Contributors</span></div>
+    <div class="stat"><b>187</b><span>PRs Merged</span></div>
+    <div class="stat"><b>14</b><span>Releases</span></div>
+  </div>
+
+  <div class="section">
+    <h3>3-Year Commit Activity</h3>
+    <div class="heatmap" id="heatmap"></div>
+    <p class="note">1,847 commits across 152 weeks · active in 141 of those weeks (93% consistency) · longest gap: 9 days</p>
+  </div>
+
+  <div class="grid2">
+    <div class="section">
+      <h3>Commits Per Month (36 months)</h3>
+      <canvas id="commitLine" height="180"></canvas>
+    </div>
+    <div class="section">
+      <h3>Stars Growth Over Time</h3>
+      <canvas id="starsLine" height="180"></canvas>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="section">
+      <h3>Language Composition</h3>
+      <canvas id="langPie" height="200"></canvas>
+    </div>
+    <div class="section">
+      <h3>Commits By Contributor</h3>
+      <canvas id="contribBar" height="200"></canvas>
+    </div>
+  </div>
+
+  <div class="section">
+    <h3>PRs Opened vs Merged (Quarterly)</h3>
+    <canvas id="prBar" height="120"></canvas>
+  </div>
+
+  <div class="section">
+    <h3>Issue Resolution Time (Weekly Avg, Hours)</h3>
+    <canvas id="issueLine" height="140"></canvas>
+  </div>
+
+  <div class="section">
+    <h3>Contributors Breakdown</h3>
+    <table class="contrib-table">
+      <tr><th>Contributor</th><th>Commits</th><th>PRs Merged</th><th>Lines Added</th><th>Lines Removed</th><th>First Commit</th></tr>
+      <tr><td>@alexdev</td><td>1,204</td><td>102</td><td>48,210</td><td>19,880</td><td>Sep 2023</td></tr>
+      <tr><td>@maria-k</td><td>318</td><td>41</td><td>12,904</td><td>5,102</td><td>Jan 2024</td></tr>
+      <tr><td>@jsmith92</td><td>142</td><td>19</td><td>6,220</td><td>2,410</td><td>May 2024</td></tr>
+      <tr><td>@devrai</td><td>98</td><td>14</td><td>3,880</td><td>1,290</td><td>Nov 2024</td></tr>
+      <tr><td>@katie.codes</td><td>61</td><td>8</td><td>2,140</td><td>904</td><td>Mar 2025</td></tr>
+      <tr><td>+ 4 others</td><td>24</td><td>3</td><td>810</td><td>340</td><td>—</td></tr>
+    </table>
+  </div>
+
+  <div class="section">
+    <h3>Recent Commit Log</h3>
+    <div id="commitList"></div>
+  </div>
+
+  <div class="footer">Powered by Gitscope</div>
+</div>
+
+<script>
+  const hm = document.getElementById('heatmap');
+  for (let i=0;i<364;i++){const d=document.createElement('div');const r=Math.random();d.className=r>0.9?'l4':r>0.75?'l3':r>0.55?'l2':r>0.3?'l1':'';hm.appendChild(d);}
+
+  const commitMsgs = [
+    ['Fix race condition in cluster gossip sync','2 days ago','a1f92c'],
+    ['Add TTL eviction benchmark suite','5 days ago','88bd21'],
+    ['Refactor connection pool to use async traits','1 week ago','3ecb04'],
+    ['Bump tokio to 1.38, fix deprecated API usage','2 weeks ago','9f11aa'],
+    ['Add cluster replication for multi-region setups','3 weeks ago','7be220'],
+    ['Fix memory leak in LRU eviction path (#88)','1 month ago','cd0a91'],
+  ];
+  document.getElementById('commitList').innerHTML = commitMsgs.map(c=>`<div class="commit-row"><span>${c[0]} <span style="font-size:10px;color:var(--muted)">${c[2]}</span></span><span>${c[1]}</span></div>`).join('');
+
+  const months = [];
+  const base = new Date(2023,8,1);
+  for(let i=0;i<36;i++){const d=new Date(base);d.setMonth(base.getMonth()+i);months.push(d.toLocaleString('default',{month:'short',year:'2-digit'}));}
+  const commitData = months.map((_,i)=>Math.max(8, Math.round(35+25*Math.sin(i/4)+Math.random()*20)));
+  const starsData = (()=>{let s=0;return months.map(()=>{s+=Math.round(4+Math.random()*20);return s;});})();
+
+  const gridColor = 'rgba(138,133,120,0.2)';
+  const textColor = getComputedStyle(document.body).getPropertyValue('--text') || '#f2ead3';
+  Chart.defaults.color = '#8a8578';
+  Chart.defaults.borderColor = gridColor;
+  Chart.defaults.font.family = 'monospace';
+
+  new Chart(document.getElementById('commitLine'), {
+    type:'line',
+    data:{labels:months,datasets:[{data:commitData,borderColor:'#f2ead3',backgroundColor:'transparent',tension:0.3,pointRadius:0,borderWidth:1.5}]},
+    options:{plugins:{legend:{display:false}},scales:{x:{ticks:{maxTicksLimit:8}},y:{beginAtZero:true}}}
+  });
+  new Chart(document.getElementById('starsLine'), {
+    type:'line',
+    data:{labels:months,datasets:[{data:starsData,borderColor:'#8a8578',backgroundColor:'rgba(138,133,120,0.15)',fill:true,tension:0.3,pointRadius:0,borderWidth:1.5}]},
+    options:{plugins:{legend:{display:false}},scales:{x:{ticks:{maxTicksLimit:8}},y:{beginAtZero:true}}}
+  });
+  new Chart(document.getElementById('langPie'), {
+    type:'doughnut',
+    data:{labels:['Rust','Shell','TOML','Dockerfile'],datasets:[{data:[78,10,8,4],backgroundColor:['#f2ead3','#8a8578','#5c584e','#3a3a38'],borderColor:'#1c1c1c',borderWidth:2}]},
+    options:{plugins:{legend:{position:'bottom',labels:{boxWidth:10,font:{size:11}}}}}
+  });
+  new Chart(document.getElementById('contribBar'), {
+    type:'bar',
+    data:{labels:['alexdev','maria-k','jsmith92','devrai','katie.codes','others'],datasets:[{data:[1204,318,142,98,61,24],backgroundColor:'#f2ead3'}]},
+    options:{indexAxis:'y',plugins:{legend:{display:false}},scales:{x:{beginAtZero:true}}}
+  });
+  new Chart(document.getElementById('prBar'), {
+    type:'bar',
+    data:{labels:['Q4 23','Q1 24','Q2 24','Q3 24','Q4 24','Q1 25','Q2 25','Q3 25'],
+      datasets:[
+        {label:'Opened',data:[14,22,19,26,31,24,29,22],backgroundColor:'#8a8578'},
+        {label:'Merged',data:[11,19,17,23,28,22,26,20],backgroundColor:'#f2ead3'}
+      ]},
+    options:{plugins:{legend:{labels:{boxWidth:10,font:{size:11}}}},scales:{x:{stacked:false},y:{beginAtZero:true}}}
+  });
+  new Chart(document.getElementById('issueLine'), {
+    type:'line',
+    data:{labels:['-12w','-10w','-8w','-6w','-4w','-2w','now'],datasets:[{data:[48,40,52,31,28,22,19],borderColor:'#f2ead3',backgroundColor:'transparent',tension:0.3,pointRadius:2,borderWidth:1.5}]},
+    options:{plugins:{legend:{display:false}},scales:{y:{beginAtZero:true}}}
+  });
+</script>
+</body>
+</html>
